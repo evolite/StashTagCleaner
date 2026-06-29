@@ -1,0 +1,24 @@
+name: Scene Tag Cleaner
+description: Removes unwanted tags (and their children/grandchildren, up to 3 layers) from all scenes.
+version: 0.1.0
+exec:
+  - python3
+  - "{pluginDir}/sceneTagCleaner.py"
+interface: raw
+ui:
+  javascript:
+    - sceneTagCleaner.js
+tasks:
+  - name: "Clean Scene Tags"
+    description: "Removes blocked tags and their descendants (up to 3 layers deep) from all scenes."
+    defaultArgs:
+      mode: clean
+settings:
+  blocked_tags:
+    displayName: "Blocked Tags"
+    type: STRING
+    default: ""
+  dry_run:
+    displayName: "Dry Run (log only, no changes)"
+    type: BOOLEAN
+    default: false
