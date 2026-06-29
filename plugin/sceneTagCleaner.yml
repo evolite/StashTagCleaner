@@ -17,8 +17,6 @@ settings:
   blocked_tags:
     displayName: "Blocked Tags"
     type: STRING
-    default: ""
   dry_run:
     displayName: "Dry Run (log only, no changes)"
     type: BOOLEAN
-    default: false
