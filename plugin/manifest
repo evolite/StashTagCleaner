@@ -1,0 +1,12 @@
+id: sceneTagCleaner
+name: Scene Tag Cleaner
+metadata:
+  description: Removes unwanted tags (and their children/grandchildren) from all scenes.
+version: 0.1.0
+date: "2026-06-29 00:00:00"
+requires: []
+source_repository: ""
+files:
+- sceneTagCleaner.yml
+- sceneTagCleaner.py
+- sceneTagCleaner.js
