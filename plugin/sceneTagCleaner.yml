@@ -7,13 +7,16 @@ exec:
 interface: raw
 tasks:
   - name: "Clean Scene Tags"
-    description: "Removes blocked tags and their descendants (up to 3 layers deep) from all scenes."
+    description: "Removes blocked tags and their descendants from all scenes."
     defaultArgs:
       mode: clean
+      dry_run: false
+  - name: "Clean Scene Tags (Dry Run)"
+    description: "Preview which tags would be removed without making any changes."
+    defaultArgs:
+      mode: clean
+      dry_run: true
 settings:
   blocked_tags:
     displayName: "Blocked Tags"
     type: STRING
-  dry_run:
-    displayName: "Dry Run (log only, no changes)"
-    type: BOOLEAN

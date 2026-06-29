@@ -101,7 +101,7 @@ def main() -> None:
 
     settings = stash.get_configuration().get("plugins", {}).get(PLUGIN_ID, {})
     raw_tags: str = settings.get("blocked_tags", "")
-    dry_run: bool = bool(settings.get("dry_run", False))
+    dry_run: bool = bool(payload.get("args", {}).get("dry_run", False))
 
     tag_names = [n.strip() for n in raw_tags.split(",") if n.strip()]
     if not tag_names:
