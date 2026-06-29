@@ -4,24 +4,25 @@ A Stash plugin that removes unwanted tags from all your scenes in one go.
 
 Pick the tags you want gone — the plugin also catches their children and grandchildren (up to 3 levels deep), so blocking a parent tag blocks everything under it too.
 
-Tags are configured as a comma-separated list in the plugin settings, e.g. `Violence, Unwanted, SomeParentTag`.
-
 ## Requirements
 
 - Stash
 - Python 3
-- `stashapp-tools` Python package (`pip3 install stashapp-tools --break-system-packages`)
+- `stashapp-tools` Python package (`pip3 install stashapp-tools`)
 
 ## Install
 
-1. Drop the `plugin/` folder into your Stash plugins directory (or symlink it).
-2. Go to **Settings → Plugins** and hit the reload button.
+Add the package source in Stash under **Settings → Plugins → Add source**:
+
+- Name: `surging9143`
+- URL: `https://surging9143.codeberg.page/index.yml`
+
+Then find **Scene Tag Cleaner** in the list and install it.
 
 ## Usage
 
 1. Go to **Settings → Plugins → Scene Tag Cleaner**
-2. Click in the **Blocked Tags** field — a searchable picker loads your tags.
-3. Select all the tags you want removed. Children/grandchildren are included automatically when the task runs.
-4. Optionally enable **Dry Run** to preview what would be removed without touching anything.
-5. Run **Clean Scene Tags** from the Tasks section.
-
+2. Enter the tags you want removed in the **Blocked Tags** field as a comma-separated list, e.g. `Violence, Unwanted, SomeParentTag`
+3. Children and grandchildren of those tags are removed automatically too
+4. Run **Clean Scene Tags (Dry Run)** first to preview what would change
+5. Run **Clean Scene Tags** to apply
