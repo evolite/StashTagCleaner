@@ -1,6 +1,6 @@
 name: Scene Tag Cleaner
 description: Removes unwanted tags (and their children/grandchildren, up to 3 layers) from all scenes.
-version: 0.1.0
+version: 0.1.1
 exec:
   - python3
   - "{pluginDir}/sceneTagCleaner.py"
