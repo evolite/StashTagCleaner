@@ -22,6 +22,8 @@ Then find **Scene Tag Cleaner** in the list and install it.
 
 ## Usage
 
+> **Backup your database first.** This plugin removes tags in bulk and cannot be undone.
+
 1. Go to **Settings → Plugins → Scene Tag Cleaner**
 2. Enter the tags you want removed in the **Blocked Tags** field as a comma-separated list, e.g. `Violence, Unwanted, SomeParentTag`
 3. Children and grandchildren of those tags are removed automatically too
