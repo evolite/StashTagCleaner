@@ -8,7 +8,8 @@ Pick the tags you want gone — the plugin also catches their children and grand
 
 - Stash
 - Python 3
-- `stashapp-tools` Python package (`pip3 install stashapp-tools`)
+
+`stashapp-tools` is bundled with the official Stash Docker image. If you're running Stash outside Docker, install it with `pip3 install stashapp-tools`.
 
 ## Install
 
