@@ -9,4 +9,4 @@ source_repository: ""
 files:
 - sceneTagCleaner.yml
 - sceneTagCleaner.py
-- sceneTagCleaner.js
+- requirements.txt

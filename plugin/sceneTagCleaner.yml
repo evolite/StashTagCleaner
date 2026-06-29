@@ -5,9 +5,6 @@ exec:
   - python3
   - "{pluginDir}/sceneTagCleaner.py"
 interface: raw
-ui:
-  javascript:
-    - sceneTagCleaner.js
 tasks:
   - name: "Clean Scene Tags"
     description: "Removes blocked tags and their descendants (up to 3 layers deep) from all scenes."

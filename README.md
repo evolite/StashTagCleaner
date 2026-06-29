@@ -4,6 +4,8 @@ A Stash plugin that removes unwanted tags from all your scenes in one go.
 
 Pick the tags you want gone — the plugin also catches their children and grandchildren (up to 3 levels deep), so blocking a parent tag blocks everything under it too.
 
+Tags are configured as a comma-separated list in the plugin settings, e.g. `Violence, Unwanted, SomeParentTag`.
+
 ## Requirements
 
 - Stash
@@ -23,11 +25,3 @@ Pick the tags you want gone — the plugin also catches their children and grand
 4. Optionally enable **Dry Run** to preview what would be removed without touching anything.
 5. Run **Clean Scene Tags** from the Tasks section.
 
-## Building from source
-
-```bash
-pnpm install
-pnpm run build
-```
-
-Requires Node.js and pnpm. Output goes to `plugin/sceneTagCleaner.js`.
