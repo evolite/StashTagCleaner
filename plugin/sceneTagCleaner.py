@@ -95,6 +95,24 @@ def clean_scenes(stash: StashInterface, blocked_ids: set[str], dry_run: bool) ->
     log.info(f"Done. Tags {action} from {removed_count} scene(s).")
 
 
+def clean_one_scene(stash: StashInterface, scene_id: str, blocked_ids: set[str]) -> None:
+    """Remove blocked tags from a single scene (used by the Scene.Update.Post hook)."""
+    scene = stash.find_scene(scene_id, fragment="id tags { id name }")
+    if not scene:
+        return
+    scene_tag_ids = {t["id"] for t in scene.get("tags", [])}
+    to_remove = scene_tag_ids & blocked_ids
+    if not to_remove:
+        return
+    tag_names = [t["name"] for t in scene["tags"] if t["id"] in to_remove]
+    # ponytail: our own update re-fires the hook, but the second pass finds no
+    # blocked tags and makes no update, so it terminates after one no-op.
+    stash.update_scenes(
+        {"ids": [scene_id], "tag_ids": {"mode": "REMOVE", "ids": list(to_remove)}}
+    )
+    log.info(f"Scene {scene_id}: removed {tag_names}")
+
+
 def main() -> None:
     payload = json.loads(sys.stdin.read())
     stash = StashInterface(payload["server_connection"])
@@ -109,12 +127,17 @@ def main() -> None:
         log.warning("No blocked tags configured. Add tag names in plugin settings.")
         return
 
-    log.info(f"Blocked tag names: {tag_names} | dry_run={dry_run}")
     blocked_ids = resolve_blocked_ids(stash, tag_names)
     if not blocked_ids:
         log.info("No matching tags found in Stash. Nothing to clean.")
         return
 
+    hook_context = payload.get("args", {}).get("hookContext")
+    if hook_context:
+        clean_one_scene(stash, str(hook_context["id"]), blocked_ids)
+        return
+
+    log.info(f"Blocked tag names: {tag_names} | dry_run={dry_run}")
     log.info(f"Total blocked tag IDs (incl. children/grandchildren): {len(blocked_ids)}")
     clean_scenes(stash, blocked_ids, dry_run)
 
