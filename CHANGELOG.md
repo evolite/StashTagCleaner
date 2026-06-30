@@ -2,6 +2,17 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.2.0] - 2026-06-30
+
+### Documentation
+
+- Note stashapp-tools is bundled in Docker image
+- Add database backup warning
+
+### Features
+
+- Auto-clean tags on Scene.Update.Post hook
+
 ## [0.1.1] - 2026-06-29
 
 ### Documentation
