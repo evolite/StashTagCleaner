@@ -1,1 +1,5 @@
-node_modules/\nplugin/sceneTagCleaner.js\n*.js.map
+node_modules/
+plugin/sceneTagCleaner.js
+*.js.map
+__pycache__/
+*.pyc
