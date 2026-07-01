@@ -57,7 +57,10 @@ jobs:
           import zipfile, os
           with zipfile.ZipFile('sceneTagCleaner.zip', 'w', zipfile.ZIP_DEFLATED) as zf:
               for root, dirs, files in os.walk('plugin'):
+                  dirs[:] = [d for d in dirs if d != '__pycache__']
                   for f in files:
+                      if f == 'manifest' or f.startswith('test_') or f.endswith('.pyc'):
+                          continue
                       path = os.path.join(root, f)
                       zf.write(path, os.path.relpath(path, 'plugin'))
           "
