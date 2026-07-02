@@ -112,34 +112,41 @@ def main() -> None:
     stash = StashInterface(payload["server_connection"])
 
     settings = stash.get_configuration().get("plugins", {}).get(PLUGIN_ID, {})
-    raw_tags: str = settings.get("blocked_tags", "")
     raw_dry = payload.get("args", {}).get("dry_run", False)
     dry_run = raw_dry if isinstance(raw_dry, bool) else str(raw_dry).lower() not in ("false", "0", "no", "")
 
-    tag_names = [n.strip() for n in raw_tags.split(",") if n.strip()]
-    if not tag_names:
+    def parse_tags(key):
+        return [n.strip() for n in settings.get(key, "").split(",") if n.strip()]
+
+    scene_tag_names = parse_tags("blocked_tags_scenes")
+    image_tag_names = parse_tags("blocked_tags_images")
+
+    if not scene_tag_names and not image_tag_names:
         log.warning("No blocked tags configured. Add tag names in plugin settings.")
         return
 
-    blocked_ids = resolve_blocked_ids(stash, tag_names)
-    if not blocked_ids:
-        log.info("No matching tags found in Stash. Nothing to clean.")
-        return
+    scene_blocked = resolve_blocked_ids(stash, scene_tag_names) if scene_tag_names else set()
+    image_blocked = resolve_blocked_ids(stash, image_tag_names) if image_tag_names else set()
 
     hook_context = payload.get("args", {}).get("hookContext")
     if hook_context:
         entity = payload.get("args", {}).get("entity", "scene")
         entity_id = str(hook_context["id"])
         if entity == "image":
-            _clean_one(stash, stash.find_image, stash.update_images, entity_id, blocked_ids, "Image")
+            if image_blocked:
+                _clean_one(stash, stash.find_image, stash.update_images, entity_id, image_blocked, "Image")
         else:
-            _clean_one(stash, stash.find_scene, stash.update_scenes, entity_id, blocked_ids, "Scene")
+            if scene_blocked:
+                _clean_one(stash, stash.find_scene, stash.update_scenes, entity_id, scene_blocked, "Scene")
         return
 
-    log.info(f"Blocked tag names: {tag_names} | dry_run={dry_run}")
-    log.info(f"Total blocked tag IDs (incl. children/grandchildren): {len(blocked_ids)}")
-    clean_scenes(stash, blocked_ids, dry_run)
-    clean_images(stash, blocked_ids, dry_run)
+    log.info(f"dry_run={dry_run}")
+    if scene_blocked:
+        log.info(f"Scene blocked tags: {scene_tag_names} ({len(scene_blocked)} IDs)")
+        clean_scenes(stash, scene_blocked, dry_run)
+    if image_blocked:
+        log.info(f"Image blocked tags: {image_tag_names} ({len(image_blocked)} IDs)")
+        clean_images(stash, image_blocked, dry_run)
 
 
 if __name__ == "__main__":
