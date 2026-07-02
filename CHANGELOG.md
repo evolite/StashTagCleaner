@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.3.0] - 2026-07-02
+
+### Features
+
+- Separate blocked tag lists for scenes and images
+
 ## [0.2.1] - 2026-07-01
 
 ### Bug Fixes
