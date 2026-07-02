@@ -1,0 +1,38 @@
+name: Stash Tag Cleaner
+description: Removes unwanted tags (and their children/grandchildren, up to 3 layers) from all scenes and images.
+version: 0.2.1
+exec:
+  - python3
+  - "{pluginDir}/StashTagCleaner.py"
+interface: raw
+tasks:
+  - name: "Clean Tags"
+    description: "Removes blocked tags and their descendants from all scenes and images."
+    defaultArgs:
+      mode: clean
+      dry_run: false
+  - name: "Clean Tags (Dry Run)"
+    description: "Preview which tags would be removed without making any changes."
+    defaultArgs:
+      mode: clean
+      dry_run: true
+hooks:
+  - name: "Clean Tags on New/Updated Scene"
+    description: "Removes blocked tags from a scene whenever it is created or updated."
+    triggeredBy:
+      - Scene.Update.Post
+    defaultArgs:
+      entity: scene
+  - name: "Clean Tags on New/Updated Image"
+    description: "Removes blocked tags from an image whenever it is created or updated."
+    triggeredBy:
+      - Image.Update.Post
+    defaultArgs:
+      entity: image
+settings:
+  blocked_tags_scenes:
+    displayName: "Blocked Tags (Scenes)"
+    type: STRING
+  blocked_tags_images:
+    displayName: "Blocked Tags (Images)"
+    type: STRING

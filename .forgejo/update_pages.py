@@ -10,19 +10,19 @@ with open(path) as f:
     content = f.read()
 
 entry = (
-    "- id: sceneTagCleaner\n"
-    "  name: Scene Tag Cleaner\n"
+    "- id: StashTagCleaner\n"
+    "  name: Stash Tag Cleaner\n"
     "  metadata:\n"
-    "    description: Removes unwanted tags (and their descendants) from all scenes.\n"
+    "    description: Removes unwanted tags (and their descendants) from all scenes and images.\n"
     f"  version: {version}\n"
     f'  date: "{date}"\n'
     f"  path: {url}\n"
     f"  sha256: {hash_}"
 )
 
-if "id: sceneTagCleaner" in content:
+if "id: StashTagCleaner" in content:
     content = re.sub(
-        r'- id: sceneTagCleaner\b.*?(?=\n- |\Z)',
+        r'- id: StashTagCleaner\b.*?(?=\n- |\Z)',
         entry,
         content, flags=re.DOTALL
     )

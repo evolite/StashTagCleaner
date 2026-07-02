@@ -38,7 +38,7 @@ jobs:
           DATE=$(date +"%Y-%m-%d %H:%M:%S")
           sed -i "s/^version: .*/version: $VERSION/" plugin/manifest
           sed -i "s/^date: .*/date: \"$DATE\"/" plugin/manifest
-          sed -i "s/^version: .*/version: $VERSION/" plugin/sceneTagCleaner.yml
+          sed -i "s/^version: .*/version: $VERSION/" plugin/StashTagCleaner.yml
 
       - name: Update changelog
         run: git-cliff --tag "${{ github.ref_name }}" -o CHANGELOG.md
@@ -47,7 +47,7 @@ jobs:
         run: |
           git config user.email "ci@codeberg.org"
           git config user.name "CI"
-          git add plugin/manifest plugin/sceneTagCleaner.yml CHANGELOG.md
+          git add plugin/manifest plugin/StashTagCleaner.yml CHANGELOG.md
           git diff --staged --quiet || git commit -m "chore(release): bump version to ${{ steps.ver.outputs.version }}"
           git push origin HEAD:main
 
@@ -55,7 +55,7 @@ jobs:
         run: |
           python3 -c "
           import zipfile, os
-          with zipfile.ZipFile('sceneTagCleaner.zip', 'w', zipfile.ZIP_DEFLATED) as zf:
+          with zipfile.ZipFile('StashTagCleaner.zip', 'w', zipfile.ZIP_DEFLATED) as zf:
               for root, dirs, files in os.walk('plugin'):
                   dirs[:] = [d for d in dirs if d != '__pycache__']
                   for f in files:
@@ -67,18 +67,18 @@ jobs:
 
       - name: Compute sha256
         id: sha
-        run: echo "hash=$(sha256sum sceneTagCleaner.zip | cut -d' ' -f1)" >> $GITHUB_OUTPUT
+        run: echo "hash=$(sha256sum StashTagCleaner.zip | cut -d' ' -f1)" >> $GITHUB_OUTPUT
 
       - name: Delete existing release
         run: |
           ID=$(curl -sL \
             -H "Authorization: token ${{ secrets.CODEBERG_TOKEN }}" \
-            "https://codeberg.org/api/v1/repos/surging9143/StashSceneTagCleaner/releases/tags/${GITHUB_REF_NAME}" \
+            "https://codeberg.org/api/v1/repos/surging9143/StashTagCleaner/releases/tags/${GITHUB_REF_NAME}" \
             | python3 -c "import sys,json; r=json.load(sys.stdin); print(r.get('id',''))" 2>/dev/null || true)
           if [ -n "$ID" ]; then
             curl -sL -X DELETE \
               -H "Authorization: token ${{ secrets.CODEBERG_TOKEN }}" \
-              "https://codeberg.org/api/v1/repos/surging9143/StashSceneTagCleaner/releases/$ID"
+              "https://codeberg.org/api/v1/repos/surging9143/StashTagCleaner/releases/$ID"
           fi
 
       - name: Create release
@@ -89,7 +89,7 @@ jobs:
           RESP=$(curl -sL -X POST \
             -H "Authorization: token ${{ secrets.CODEBERG_TOKEN }}" \
             -H "Content-Type: application/json" \
-            "https://codeberg.org/api/v1/repos/surging9143/StashSceneTagCleaner/releases" \
+            "https://codeberg.org/api/v1/repos/surging9143/StashTagCleaner/releases" \
             -d "$(python3 -c "import json,os; print(json.dumps({'tag_name':'${{ github.ref_name }}','name':'${{ github.ref_name }}','body':os.environ['RELEASE_NOTES'],'target_commitish':'$SHA','draft':False,'prerelease':False,'make_latest':'true'}))")")
           echo "id=$(echo "$RESP" | python3 -c "import sys,json; print(json.load(sys.stdin)['id'])")" >> $GITHUB_OUTPUT
 
@@ -98,8 +98,8 @@ jobs:
           curl -sL -X POST \
             -H "Authorization: token ${{ secrets.CODEBERG_TOKEN }}" \
             -H "Content-Type: application/octet-stream" \
-            "https://codeberg.org/api/v1/repos/surging9143/StashSceneTagCleaner/releases/${{ steps.release.outputs.id }}/assets?name=sceneTagCleaner.zip" \
-            --data-binary "@sceneTagCleaner.zip"
+            "https://codeberg.org/api/v1/repos/surging9143/StashTagCleaner/releases/${{ steps.release.outputs.id }}/assets?name=StashTagCleaner.zip" \
+            --data-binary "@StashTagCleaner.zip"
 
       - name: Update pages index
         env:
@@ -112,9 +112,9 @@ jobs:
           git config --global user.name "CI"
           git clone "https://surging9143:${CODEBERG_TOKEN}@codeberg.org/surging9143/pages.git" /tmp/pages
           export DATE=$(date +"%Y-%m-%d %H:%M:%S")
-          export URL="https://codeberg.org/surging9143/StashSceneTagCleaner/releases/download/${TAG}/sceneTagCleaner.zip"
+          export URL="https://codeberg.org/surging9143/StashTagCleaner/releases/download/${TAG}/StashTagCleaner.zip"
           python3 .forgejo/update_pages.py
           cd /tmp/pages
           git add index.yml
-          git diff --staged --quiet || git commit -m "Update sceneTagCleaner to v${VERSION}"
+          git diff --staged --quiet || git commit -m "Update StashTagCleaner to v${VERSION}"
           git push
