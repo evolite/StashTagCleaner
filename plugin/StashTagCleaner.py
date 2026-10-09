@@ -1,7 +1,7 @@
 import json
 import sys
 
-import stashapi.log as log
+from stashapi import log
 from stashapi.stashapp import StashInterface
 
 PLUGIN_ID = "StashTagCleaner"
