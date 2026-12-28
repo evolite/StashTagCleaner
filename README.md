@@ -1,6 +1,6 @@
 # Stash Tag Cleaner
 
-[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/evolite/StashTagCleaner/badge)](https://scorecard.dev/viewer/?uri=github.com/evolite/StashTagCleaner)
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/evolite/StashTagCleaner/badge)](https://scorecard.dev/viewer/?uri=github.com/evolite/StashTagCleaner) [![Quality gate](https://sonar.slashdir.net/api/project_badges/measure?project=StashTagCleaner&metric=alert_status&token=sqb_0e2697f90e7212d0ba1fe7fa8d23abb7a7cb23f6)](https://sonar.slashdir.net/dashboard?id=StashTagCleaner) [![Security rating](https://sonar.slashdir.net/api/project_badges/measure?project=StashTagCleaner&metric=security_rating&token=sqb_0e2697f90e7212d0ba1fe7fa8d23abb7a7cb23f6)](https://sonar.slashdir.net/dashboard?id=StashTagCleaner)
 
 A Stash plugin that removes unwanted tags from all your scenes and images in one go.
 
