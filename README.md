@@ -1,5 +1,7 @@
 # Stash Tag Cleaner
 
+[![CodeQL](https://github.com/evolite/StashTagCleaner/actions/workflows/github-code-scanning/codeql/badge.svg)](https://github.com/evolite/StashTagCleaner/security/code-scanning) [![Dependabot enabled](https://img.shields.io/badge/Dependabot-enabled-brightgreen?logo=dependabot)](https://github.com/evolite/StashTagCleaner/network/updates)
+
 A Stash plugin that removes unwanted tags from all your scenes and images in one go.
 
 Pick the tags you want gone — the plugin also catches their children and grandchildren (up to 3 levels deep), so blocking a parent tag blocks everything under it too.
