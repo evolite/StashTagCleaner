@@ -1,6 +1,6 @@
 # Stash Tag Cleaner
 
-[![CodeQL](https://github.com/evolite/StashTagCleaner/actions/workflows/github-code-scanning/codeql/badge.svg)](https://github.com/evolite/StashTagCleaner/security/code-scanning) [![Dependabot enabled](https://img.shields.io/badge/Dependabot-enabled-brightgreen?logo=dependabot)](https://github.com/evolite/StashTagCleaner/network/updates)
+[![CodeQL](https://github.com/evolite/StashTagCleaner/actions/workflows/github-code-scanning/codeql/badge.svg)](https://github.com/evolite/StashTagCleaner/actions/workflows/github-code-scanning/codeql) [![Dependabot enabled](https://img.shields.io/badge/Dependabot-enabled-brightgreen?logo=dependabot)](https://github.com/evolite/StashTagCleaner/security)
 
 A Stash plugin that removes unwanted tags from all your scenes and images in one go.
 
