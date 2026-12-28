@@ -18,7 +18,7 @@ Pick the tags you want gone — the plugin also catches their children and grand
 Add the package source in Stash under **Settings → Plugins → Add source**:
 
 - Name: `surging9143`
-- URL: `https://surging9143.codeberg.page/index.yml`
+- URL: `https://evolite.github.io/stash-index/index.yml`
 
 Then find **Stash Tag Cleaner** in the list and install it.
 
