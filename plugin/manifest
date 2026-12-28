@@ -2,8 +2,8 @@ id: sceneTagCleaner
 name: Scene Tag Cleaner
 metadata:
   description: Removes unwanted tags (and their children/grandchildren) from all scenes.
-version: 0.3.2
-date: "2026-12-28 06:57:57"
+version: 0.3.3
+date: "2026-12-28 08:54:50"
 requires: []
 source_repository: ""
 files:
