@@ -21,133 +21,17 @@ jobs:
       contents: write # push the version bump, tag and create the release
       id-token: write # sign the build provenance
       attestations: write # store it
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          fetch-depth: 0
-
-      - name: Parse version
-        id: ver
-        env:
-          BUMP: ${{ inputs.bump }}
-        run: |
-          # "Run workflow" raises the last version by the part chosen and tags it; a pushed tag is used as it is
-          if [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ]; then
-            last=$(git tag --list 'v*.*.*' --sort=-v:refname | head -1)
-            IFS=. read -r major minor patch <<< "${last:-v0.0.0}"
-            major=${major#v}
-            case "$BUMP" in
-              major) major=$((major + 1)); minor=0; patch=0 ;;
-              minor) minor=$((minor + 1)); patch=0 ;;
-              *) patch=$((patch + 1)) ;;
-            esac
-            tag="v$major.$minor.$patch"
-            awk -v head="## [${tag#v}]" 'index($0, head) == 1 { f = 1; next } f && /^## / { exit } f' RELEASE_NOTES.md > "$RUNNER_TEMP/notes.md"
-            grep -q '^### Highlights' "$RUNNER_TEMP/notes.md" || { echo "::error::RELEASE_NOTES.md needs a '## [${tag#v}]' section with '### Highlights'"; exit 1; }
-            git tag "$tag" && git push origin "$tag"
-          else
-            tag="$GITHUB_REF_NAME"
-          fi
-          echo "RELEASE_TAG=$tag" >> "$GITHUB_ENV"
-          echo "version=${tag#v}" >> $GITHUB_OUTPUT
-
-      - name: Install git-cliff
-        run: |
-          set -euo pipefail
-          GC_VER=$(curl -sSf -H "Authorization: Bearer ${{ github.token }}" https://api.github.com/repos/orhun/git-cliff/releases/latest | python3 -c "import sys,json; print(json.load(sys.stdin)['tag_name'][1:])")
-          INSTALL_DIR="$HOME/.local/bin"
-          mkdir -p "$INSTALL_DIR"
-          TMP_DIR=$(mktemp -d)
-          curl -sSfL "https://github.com/orhun/git-cliff/releases/download/v${GC_VER}/git-cliff-${GC_VER}-x86_64-unknown-linux-musl.tar.gz" \
-            -o "$TMP_DIR/git-cliff.tar.gz"
-          tar -xzf "$TMP_DIR/git-cliff.tar.gz" -C "$TMP_DIR"
-          BIN_PATH=$(find "$TMP_DIR" -type f -name git-cliff | head -n1)
-          install -m 0755 "$BIN_PATH" "$INSTALL_DIR/git-cliff"
-          rm -rf "$TMP_DIR"
-          echo "$INSTALL_DIR" >> "$GITHUB_PATH"
-          export PATH="$INSTALL_DIR:$PATH"
-          "$INSTALL_DIR/git-cliff" --version
-
-      - name: Bump version
-        run: |
-          VERSION="${{ steps.ver.outputs.version }}"
-          DATE=$(date +"%Y-%m-%d %H:%M:%S")
-          sed -i "s/^version: .*/version: $VERSION/" plugin/manifest
-          sed -i "s/^date: .*/date: \"$DATE\"/" plugin/manifest
-          sed -i "s/^version: .*/version: $VERSION/" plugin/StashTagCleaner.yml
-
-      - name: Update changelog
-        run: git-cliff --tag "${{ env.RELEASE_TAG }}" -o CHANGELOG.md
-
-      - name: Commit version bump
-        run: |
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git config user.name "github-actions[bot]"
-          git add plugin/manifest plugin/StashTagCleaner.yml CHANGELOG.md
-          git diff --staged --quiet || git commit -m "chore(release): bump version to ${{ steps.ver.outputs.version }}"
-          git push origin HEAD:main
-
-      - name: Create zip
-        run: |
-          python3 -c "
-          import zipfile, os
-          with zipfile.ZipFile('StashTagCleaner.zip', 'w', zipfile.ZIP_DEFLATED) as zf:
-              for root, dirs, files in os.walk('plugin'):
-                  dirs[:] = [d for d in dirs if d != '__pycache__']
-                  for f in files:
-                      if f == 'manifest' or f.startswith('test_') or f.endswith('.pyc'):
-                          continue
-                      path = os.path.join(root, f)
-                      zf.write(path, os.path.relpath(path, 'plugin'))
-          "
-
-      - name: Compute sha256
-        id: sha
-        run: echo "hash=$(sha256sum StashTagCleaner.zip | cut -d' ' -f1)" >> $GITHUB_OUTPUT
-
-      # Signed proof that this zip was built here from this repo: gh attestation verify StashTagCleaner.zip -R evolite/StashTagCleaner
-      - name: Attest build provenance
-        id: attest
-        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
-        with:
-          subject-path: StashTagCleaner.zip
-
-      - name: Create GitHub release
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          BUNDLE: ${{ steps.attest.outputs.bundle-path }}
-        run: |
-          cp "$BUNDLE" StashTagCleaner.zip.intoto.jsonl
-          NOTES="$(cat "$RUNNER_TEMP/notes.md"; echo; git-cliff --tag "$RELEASE_TAG" --latest --strip all)"
-          gh release delete "$RELEASE_TAG" --yes 2>/dev/null || true
-          gh release create "$RELEASE_TAG" StashTagCleaner.zip StashTagCleaner.zip.intoto.jsonl --title "$RELEASE_TAG" --notes "$NOTES"
-
-      - name: Update GitHub plugin index
-        uses: evolite/stash-index/publish@1b1e6f26ccc80d3fb6f97dd8de5362395df5a00a
-        with:
-          key: ${{ secrets.STASH_INDEX_KEY }}
-
-      - name: Update Codeberg plugin index
-        id: codeberg
-        continue-on-error: true
-        env:
-          VERSION: ${{ steps.ver.outputs.version }}
-          HASH: ${{ steps.sha.outputs.hash }}
-          TAG: ${{ env.RELEASE_TAG }}
-          CODEBERG_TOKEN: ${{ secrets.CODEBERG_TOKEN }}
-        run: |
-          git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git config --global user.name "github-actions[bot]"
-          git clone "https://surging9143:${CODEBERG_TOKEN}@codeberg.org/surging9143/pages.git" /tmp/pages
-          export DATE=$(date +"%Y-%m-%d %H:%M:%S")
-          export URL="https://github.com/evolite/StashTagCleaner/releases/download/${TAG}/StashTagCleaner.zip"
-          python3 .github/update_pages.py
-          cd /tmp/pages
-          git add index.yml
-          git diff --staged --quiet || git commit -m "Update StashTagCleaner to v${VERSION}"
-          git push
-
-      - name: Note a skipped Codeberg update
-        if: ${{ steps.codeberg.outcome == 'failure' }}
-        run: echo "::warning::The release is out, but the Codeberg index was not updated."
+    uses: evolite/stash-index/.github/workflows/plugin-release.yml@2dfb1ff46a89555a149eda00c1ba553182d5c983 # main
+    with:
+      id: "StashTagCleaner"
+      name: "Stash Tag Cleaner"
+      description: "Removes unwanted tags (and their descendants) from all scenes and images."
+      bump: ${{ inputs.bump }}
+      check: "python3 -m py_compile plugin/StashTagCleaner.py"
+      version_files: "plugin/manifest plugin/StashTagCleaner.yml"
+      changelog: true
+      zip_folder: "plugin"
+      zip_strip: true
+    secrets:
+      codeberg_token: ${{ secrets.CODEBERG_TOKEN }}
+      index_key: ${{ secrets.STASH_INDEX_KEY }}
