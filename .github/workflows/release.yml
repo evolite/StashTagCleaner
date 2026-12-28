@@ -13,13 +13,17 @@ on:
         default: patch
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   release:
+    permissions:
+      contents: write # push the version bump, tag and create the release
+      id-token: write # sign the build provenance
+      attestations: write # store it
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
         with:
           fetch-depth: 0
 
@@ -49,7 +53,7 @@ jobs:
       - name: Install git-cliff
         run: |
           set -euo pipefail
-          GC_VER=$(curl -sSf https://api.github.com/repos/orhun/git-cliff/releases/latest | python3 -c "import sys,json; print(json.load(sys.stdin)['tag_name'][1:])")
+          GC_VER=$(curl -sSf -H "Authorization: Bearer ${{ github.token }}" https://api.github.com/repos/orhun/git-cliff/releases/latest | python3 -c "import sys,json; print(json.load(sys.stdin)['tag_name'][1:])")
           INSTALL_DIR="$HOME/.local/bin"
           mkdir -p "$INSTALL_DIR"
           TMP_DIR=$(mktemp -d)
@@ -100,13 +104,22 @@ jobs:
         id: sha
         run: echo "hash=$(sha256sum StashTagCleaner.zip | cut -d' ' -f1)" >> $GITHUB_OUTPUT
 
+      # Signed proof that this zip was built here from this repo: gh attestation verify StashTagCleaner.zip -R evolite/StashTagCleaner
+      - name: Attest build provenance
+        id: attest
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: StashTagCleaner.zip
+
       - name: Create GitHub release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          BUNDLE: ${{ steps.attest.outputs.bundle-path }}
         run: |
+          cp "$BUNDLE" StashTagCleaner.zip.intoto.jsonl
           NOTES=$(git-cliff --tag "$RELEASE_TAG" --latest --strip all)
           gh release delete "$RELEASE_TAG" --yes 2>/dev/null || true
-          gh release create "$RELEASE_TAG" StashTagCleaner.zip --title "$RELEASE_TAG" --notes "$NOTES"
+          gh release create "$RELEASE_TAG" StashTagCleaner.zip StashTagCleaner.zip.intoto.jsonl --title "$RELEASE_TAG" --notes "$NOTES"
 
       - name: Update pages index
         env:
