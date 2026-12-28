@@ -2,6 +2,15 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.3.2] - 2026-12-28
+
+### Documentation
+
+- Add safety badges to the README [skip ci]
+- Point safety badges at public pages [skip ci]
+- Add the licence badge [skip ci]
+- Point the plugin source at GitHub [skip ci]
+
 ## [0.3.0] - 2026-07-02
 
 ### Features
